@@ -1,0 +1,519 @@
+---
+const marquee = ["Diseño a medida", "Precio justo", "Trato directo", "Rendimiento", "100% responsive", "Pensado para tus clientes"];
+const ringText = "DISEÑO WEB PREMIUM ✦ PRECIO JUSTO ✦ BEZALEL DESIGN ✦ ";
+---
+
+<!-- Oculta el hero hasta que GSAP fije los estados iniciales (evita el parpadeo). Failsafe a los 2.5s. -->
+<script is:inline>
+	if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		document.documentElement.classList.add("gsap-pending");
+		setTimeout(() => document.documentElement.classList.remove("gsap-pending"), 2500);
+	}
+</script>
+
+<section id="inicio" class="hero relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-28">
+	<div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+		<span class="bg-blob bg-blob-a"></span>
+		<span class="bg-blob bg-blob-b"></span>
+		<span class="bg-blob bg-blob-c"></span>
+		<div class="grain"></div>
+	</div>
+
+	<div class="mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 px-5 pb-10 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-4">
+		<!-- Texto -->
+		<div class="copy order-2 text-center lg:order-1 lg:text-left">
+			<h1 class="headline lg:whitespace-nowrap">
+				<span class="line"><span class="line-inner"><span class="ink">Tu marca merece</span></span></span>
+				<span class="line"><span class="line-inner"><span class="ink">una web </span><span class="soft-gradient">premium.</span></span></span>
+				<span class="line"><span class="line-inner"><span class="ink">Tú, un </span><span class="soft-gradient">precio justo.</span></span></span>
+			</h1>
+
+			<p data-fade class="mx-auto mt-7 max-w-md text-base leading-relaxed text-slate-500 sm:text-lg lg:mx-0">
+				Diseño moderno, sitios rápidos y un trato cercano. Todo lo que necesitas para que te elijan,
+				sin precios inflados.
+			</p>
+
+			<div data-fade class="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+				<a href="#contacto" class="btn-primary btn-lg" data-magnetic>
+					Solicita tu web
+					<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+				</a>
+				<a href="#servicios" class="btn-ghost btn-lg" data-magnetic>Ver servicios</a>
+			</div>
+		</div>
+
+		<!-- Logo protagonista -->
+		<div class="stage order-1 lg:order-2" aria-hidden="true">
+			<div class="stage-inner">
+				<div class="ripples">
+					<span></span><span></span><span></span>
+				</div>
+
+				<div class="orbit">
+					<svg class="orbit-text" viewBox="0 0 500 500">
+						<defs>
+							<path id="ring-path" d="M250,250 m-226,0 a226,226 0 1,1 452,0 a226,226 0 1,1 -452,0" />
+						</defs>
+						<text>
+							<textPath href="#ring-path" textLength="1418" lengthAdjust="spacing">{ringText}{ringText}</textPath>
+						</text>
+					</svg>
+				</div>
+
+				<div class="glow"></div>
+
+				<div class="logo-float">
+					<div class="logo-tilt">
+						<img class="logo-full" src="/img/icon-bezalel-large.webp" alt="" width="800" height="800" />
+						<img class="logo-half logo-top" src="/img/icon-bezalel-large.webp" alt="" width="800" height="800" />
+						<img class="logo-half logo-bottom" src="/img/icon-bezalel-large.webp" alt="" width="800" height="800" />
+						<span class="logo-sheen"></span>
+					</div>
+				</div>
+
+				<span class="orb orb-1" data-depth="40"></span>
+				<span class="orb orb-2" data-depth="-30"></span>
+				<span class="orb orb-3" data-depth="25"></span>
+			</div>
+		</div>
+	</div>
+
+	<!-- Cinta inferior -->
+	<div class="marquee">
+		<div class="marquee-track">
+			{
+				[0, 1].map((copy) => (
+					<ul class="marquee-group" aria-hidden={copy === 1 ? "true" : undefined}>
+						{marquee.map((item) => (
+							<li>
+								{item}
+								<svg class="h-3 w-3" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0l1.4 4.6L12 6l-4.6 1.4L6 12l-1.4-4.6L0 6l4.6-1.4z" fill="url(#star-grad)" /></svg>
+							</li>
+						))}
+					</ul>
+				))
+			}
+		</div>
+		<svg width="0" height="0" class="absolute" aria-hidden="true">
+			<linearGradient id="star-grad" x1="0" y1="0" x2="1" y2="1">
+				<stop offset="0" stop-color="#6d7cf2" />
+				<stop offset=".5" stop-color="#d36aa9" />
+				<stop offset="1" stop-color="#f2a37c" />
+			</linearGradient>
+		</svg>
+	</div>
+</section>
+
+<script>
+	import gsap from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	const root = document.documentElement;
+	const mm = gsap.matchMedia();
+
+	mm.add(
+		{
+			motion: "(prefers-reduced-motion: no-preference)",
+			fine: "(pointer: fine)",
+		},
+		(ctx) => {
+			const { motion, fine } = ctx.conditions as { motion: boolean; fine: boolean };
+
+			if (!motion) {
+				root.classList.remove("gsap-pending");
+				return;
+			}
+
+			// ---------- Intro: el logo se arma con sus dos mitades ----------
+			gsap.set(".logo-full", { autoAlpha: 0 });
+			const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+
+			tl.from("#site-header", { y: -24, autoAlpha: 0, duration: 1.2 }, 0)
+				.fromTo(
+					".logo-top",
+					{ xPercent: -30, yPercent: -22, rotation: -14, autoAlpha: 0, filter: "blur(14px)" },
+					{ xPercent: 0, yPercent: 0, rotation: 0, autoAlpha: 1, filter: "blur(0px)", duration: 1.8 },
+					0.1,
+				)
+				.fromTo(
+					".logo-bottom",
+					{ xPercent: 30, yPercent: 22, rotation: 14, autoAlpha: 0, filter: "blur(14px)" },
+					{ xPercent: 0, yPercent: 0, rotation: 0, autoAlpha: 1, filter: "blur(0px)", duration: 1.8 },
+					0.1,
+				)
+				.from(".glow", { scale: 0.3, autoAlpha: 0, duration: 2.2 }, 0.3)
+				.from(".ripples span", { scale: 0.5, autoAlpha: 0, stagger: 0.15, duration: 2 }, 0.4)
+				.from(".orbit", { scale: 0.85, rotation: -60, autoAlpha: 0, duration: 2.4 }, 0.5)
+				.from(".line-inner", { yPercent: 115, duration: 1.3, stagger: 0.12 }, 0.35)
+				.from("[data-fade]", { y: 24, autoAlpha: 0, stagger: 0.12, duration: 1.2 }, 0.9)
+				.from(".orb", { scale: 0, autoAlpha: 0, stagger: 0.12, duration: 1.4, ease: "back.out(2.2)" }, 1.1)
+				.from(".marquee", { autoAlpha: 0, y: 20, duration: 1.2 }, 1.1)
+				// al unirse, se reemplazan las mitades por la imagen completa para no dejar costura
+				.set(".logo-full", { autoAlpha: 1 }, 1.9)
+				.set(".logo-half", { autoAlpha: 0 }, 1.9);
+
+			root.classList.remove("gsap-pending");
+
+			// ---------- Loops ambientales ----------
+			gsap.to(".orbit-text", { rotation: 360, duration: 60, ease: "none", repeat: -1 });
+			gsap.to(".glow", { rotation: 360, duration: 24, ease: "none", repeat: -1 });
+			gsap.to(".glow", { scale: 1.08, duration: 4, ease: "sine.inOut", yoyo: true, repeat: -1 });
+			gsap.to(".logo-float", { y: -14, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+			gsap.utils.toArray<HTMLElement>(".orb").forEach((orb, i) => {
+				gsap.to(orb, { y: i % 2 ? 18 : -18, duration: 2.6 + i * 0.7, ease: "sine.inOut", yoyo: true, repeat: -1 });
+			});
+			gsap.utils.toArray<HTMLElement>(".bg-blob").forEach((blob, i) => {
+				gsap.to(blob, {
+					x: gsap.utils.random(-60, 60),
+					y: gsap.utils.random(-40, 40),
+					scale: gsap.utils.random(0.9, 1.15),
+					duration: 10 + i * 3,
+					ease: "sine.inOut",
+					yoyo: true,
+					repeat: -1,
+				});
+			});
+
+			// Reflejo que recorre el logo
+			gsap.fromTo(
+				".logo-sheen",
+				{ backgroundPosition: "160% 0" },
+				{ backgroundPosition: "-60% 0", duration: 1.6, ease: "power2.inOut", repeat: -1, repeatDelay: 4.5, delay: 1.8 },
+			);
+
+			// Cinta infinita: se frena al pasar el mouse
+			const marquee = gsap.to(".marquee-track", { xPercent: -50, duration: 38, ease: "none", repeat: -1 });
+			const strip = document.querySelector(".marquee");
+			const slow = () => gsap.to(marquee, { timeScale: 0.2, duration: 0.6 });
+			const resume = () => gsap.to(marquee, { timeScale: 1, duration: 0.6 });
+			strip?.addEventListener("mouseenter", slow);
+			strip?.addEventListener("mouseleave", resume);
+
+			// ---------- Scroll ----------
+			const scrub = { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.6 };
+			gsap.to(".stage-inner", { yPercent: -10, rotation: 6, scale: 0.9, ease: "none", scrollTrigger: scrub });
+			gsap.to(".copy", { yPercent: -14, autoAlpha: 0.15, ease: "none", scrollTrigger: { ...scrub } });
+
+			const cleanups: Array<() => void> = [
+				() => {
+					strip?.removeEventListener("mouseenter", slow);
+					strip?.removeEventListener("mouseleave", resume);
+				},
+			];
+
+			if (fine) {
+				// ---------- Interacción con el cursor ----------
+				const tiltX = gsap.quickTo(".logo-tilt", "rotationY", { duration: 0.9, ease: "power3.out" });
+				const tiltY = gsap.quickTo(".logo-tilt", "rotationX", { duration: 0.9, ease: "power3.out" });
+				const glowX = gsap.quickTo(".glow", "x", { duration: 1.4, ease: "power3.out" });
+				const glowY = gsap.quickTo(".glow", "y", { duration: 1.4, ease: "power3.out" });
+				const orbs = gsap.utils.toArray<HTMLElement>(".orb").map((orb) => ({
+					depth: Number(orb.dataset.depth ?? 0),
+					x: gsap.quickTo(orb, "x", { duration: 1.2, ease: "power3.out" }),
+				}));
+
+				const onMove = (e: PointerEvent) => {
+					const nx = e.clientX / window.innerWidth - 0.5;
+					const ny = e.clientY / window.innerHeight - 0.5;
+					tiltX(nx * 22);
+					tiltY(-ny * 18);
+					glowX(-nx * 50);
+					glowY(-ny * 50);
+					orbs.forEach((o) => o.x(nx * o.depth));
+				};
+				window.addEventListener("pointermove", onMove);
+				cleanups.push(() => window.removeEventListener("pointermove", onMove));
+
+				// Botones magnéticos
+				document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((btn) => {
+					const mx = gsap.quickTo(btn, "x", { duration: 0.5, ease: "power3.out" });
+					const my = gsap.quickTo(btn, "y", { duration: 0.5, ease: "power3.out" });
+					const move = (e: PointerEvent) => {
+						const r = btn.getBoundingClientRect();
+						mx((e.clientX - r.left - r.width / 2) * 0.3);
+						my((e.clientY - r.top - r.height / 2) * 0.4);
+					};
+					const leave = () => gsap.to(btn, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.4)" });
+					btn.addEventListener("pointermove", move);
+					btn.addEventListener("pointerleave", leave);
+					cleanups.push(() => {
+						btn.removeEventListener("pointermove", move);
+						btn.removeEventListener("pointerleave", leave);
+					});
+				});
+			}
+
+			return () => cleanups.forEach((fn) => fn());
+		},
+	);
+</script>
+
+<style is:global>
+	html.gsap-pending .hero,
+	html.gsap-pending #site-header {
+		visibility: hidden;
+	}
+</style>
+
+<style>
+	/* ---------- Fondo ---------- */
+	.bg-blob {
+		position: absolute;
+		border-radius: 50%;
+		filter: blur(100px);
+	}
+
+	.bg-blob-a {
+		width: 46vw;
+		height: 46vw;
+		top: -18vw;
+		left: -14vw;
+		background: #c9dcff;
+		opacity: 0.7;
+	}
+
+	.bg-blob-b {
+		width: 40vw;
+		height: 40vw;
+		top: 10%;
+		right: -12vw;
+		background: #ead9ff;
+		opacity: 0.8;
+	}
+
+	.bg-blob-c {
+		width: 36vw;
+		height: 36vw;
+		bottom: -14vw;
+		right: 12%;
+		background: #ffe0d2;
+		opacity: 0.7;
+	}
+
+	.grain {
+		position: absolute;
+		inset: 0;
+		opacity: 0.05;
+		mix-blend-mode: multiply;
+		background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+	}
+
+	/* ---------- Titular ---------- */
+	.headline {
+		font-size: clamp(2.4rem, 4.2vw, 4rem);
+		font-weight: 650;
+		line-height: 1.02;
+		letter-spacing: -0.04em;
+	}
+
+	.line {
+		display: block;
+		overflow: hidden;
+		padding-bottom: 0.1em; /* deja espacio a las descendentes (p, j, g) */
+		margin-bottom: -0.1em;
+	}
+
+	.line-inner {
+		display: block;
+	}
+
+	/* Degradados suaves y legibles */
+	.ink {
+		background: linear-gradient(95deg, #11153a 0%, #2c2e6e 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+
+	.soft-gradient {
+		background: linear-gradient(95deg, #5a6ff0 0%, #8a5ee8 38%, #cf5fa6 72%, #ec8a68 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+
+	.btn-lg {
+		padding: 1rem 2rem;
+		font-size: 1.05rem;
+	}
+
+	/* ---------- Escenario del logo ---------- */
+	.stage {
+		position: relative;
+		justify-self: center;
+		width: min(78vw, 380px);
+		aspect-ratio: 1;
+		perspective: 1100px;
+	}
+
+	@media (min-width: 1024px) {
+		.stage {
+			width: min(44vw, 620px);
+		}
+	}
+
+	.stage-inner {
+		position: absolute;
+		inset: 0;
+	}
+
+	.ripples span {
+		position: absolute;
+		inset: 0;
+		margin: auto;
+		border-radius: 50%;
+		border: 1px solid rgb(124 108 230 / 0.14);
+	}
+
+	.ripples span:nth-child(1) {
+		width: 74%;
+		height: 74%;
+	}
+
+	.ripples span:nth-child(2) {
+		width: 112%;
+		height: 112%;
+		border-color: rgb(207 95 166 / 0.1);
+	}
+
+	.ripples span:nth-child(3) {
+		width: 138%;
+		height: 138%;
+		border-color: rgb(90 111 240 / 0.07);
+	}
+
+	.orbit {
+		position: absolute;
+		inset: 0;
+	}
+
+	.orbit-text {
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+
+	.orbit-text text {
+		font-family: "Onest", sans-serif;
+		font-size: 13px;
+		font-weight: 500;
+		fill: #9aa0bf;
+	}
+
+	.glow {
+		position: absolute;
+		inset: 16%;
+		border-radius: 50%;
+		background: conic-gradient(from 0deg, #a9c6ff, #c4b0ff, #f5b3d8, #ffd2b4, #a9c6ff);
+		filter: blur(50px);
+		opacity: 0.75;
+	}
+
+	.logo-float {
+		position: absolute;
+		inset: 17%;
+	}
+
+	.logo-tilt {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		transform-style: preserve-3d;
+		filter: drop-shadow(0 30px 50px rgb(91 70 200 / 0.22));
+	}
+
+	.logo-full,
+	.logo-half {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		user-select: none;
+	}
+
+	.logo-half {
+		visibility: hidden;
+	}
+
+	/* Dos copias recortadas: la mitad superior y la inferior se unen en la intro */
+	.logo-top {
+		clip-path: inset(0 0 49.5% 0);
+	}
+
+	.logo-bottom {
+		clip-path: inset(50% 0 0 0);
+	}
+
+	.logo-sheen {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.55) 50%, transparent 62%) 160% 0 / 250% 100% no-repeat;
+		-webkit-mask: url("/img/icon-bezalel-large.webp") center / contain no-repeat;
+		mask: url("/img/icon-bezalel-large.webp") center / contain no-repeat;
+	}
+
+	.orb {
+		position: absolute;
+		border-radius: 50%;
+		box-shadow: inset -4px -6px 12px rgb(255 255 255 / 0.5), 0 12px 24px -8px rgb(124 108 230 / 0.35);
+	}
+
+	.orb-1 {
+		width: 9%;
+		height: 9%;
+		top: 2%;
+		right: 4%;
+		background: radial-gradient(circle at 30% 30%, #ffffff, #b9c9ff 45%, #8a9cf5);
+	}
+
+	.orb-2 {
+		width: 6%;
+		height: 6%;
+		bottom: 22%;
+		left: -2%;
+		background: radial-gradient(circle at 30% 30%, #ffffff, #f4bcdc 45%, #e08ab8);
+	}
+
+	.orb-3 {
+		width: 4.5%;
+		height: 4.5%;
+		bottom: 0%;
+		right: 18%;
+		background: radial-gradient(circle at 30% 30%, #ffffff, #ffd7bd 45%, #f4a985);
+	}
+
+	/* ---------- Cinta ---------- */
+	.marquee {
+		position: relative;
+		overflow: hidden;
+		border-block: 1px solid rgb(15 20 48 / 0.06);
+		background: rgb(255 255 255 / 0.45);
+		backdrop-filter: blur(10px);
+		-webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+		mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+	}
+
+	.marquee-track {
+		display: flex;
+		width: max-content;
+	}
+
+	.marquee-group {
+		display: flex;
+		flex-shrink: 0;
+	}
+
+	.marquee-group li {
+		display: flex;
+		align-items: center;
+		gap: 2.5rem;
+		padding: 1.1rem 1.25rem;
+		font-size: 0.95rem;
+		font-weight: 500;
+		white-space: nowrap;
+		color: #5b6080;
+	}
+</style>

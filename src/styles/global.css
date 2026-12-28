@@ -1,2 +1,118 @@
 @import url('https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap');
 @import "tailwindcss";
+
+:root {
+	/* Paleta tomada del logo: cielo → azul → violeta → rosa → durazno */
+	--brand-sky: #7cc8ff;
+	--brand-blue: #4f7dff;
+	--brand-violet: #8b5cf6;
+	--brand-pink: #f066b5;
+	--brand-peach: #ff9f7a;
+	--brand-gold: #ffc978;
+
+	--brand-gradient: linear-gradient(
+		100deg,
+		var(--brand-blue) 0%,
+		var(--brand-violet) 35%,
+		var(--brand-pink) 68%,
+		var(--brand-peach) 90%,
+		var(--brand-gold) 100%
+	);
+
+	--ink: #0f1430;
+}
+
+body {
+	background: #fbfaff;
+	color: var(--ink);
+}
+
+@layer components {
+	.text-gradient {
+		background: var(--brand-gradient);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+
+	/* Degradado oscuro y sutil para titulares: mantiene contraste sin perder el toque premium */
+	.text-gradient-ink {
+		background: linear-gradient(100deg, #0f1430 0%, #2b2a6b 55%, #4b2f7a 100%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+
+	.btn-primary {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.75rem 1.4rem;
+		border-radius: 999px;
+		font-weight: 600;
+		font-size: 0.95rem;
+		color: #fff;
+		background: var(--ink);
+		box-shadow: 0 10px 30px -12px rgb(15 20 48 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.12);
+		transition: background-color 0.3s ease, transform 0.25s ease, box-shadow 0.3s ease;
+	}
+
+	.btn-primary:hover {
+		background: #23285a;
+		transform: translateY(-1px);
+		box-shadow: 0 16px 36px -12px rgb(15 20 48 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.12);
+	}
+
+	.btn-primary svg {
+		transition: transform 0.25s ease;
+	}
+
+	.btn-primary:hover svg {
+		transform: translateX(3px);
+	}
+
+	.btn-ghost {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.75rem 1.4rem;
+		border-radius: 999px;
+		font-weight: 600;
+		font-size: 0.95rem;
+		color: var(--ink);
+		border: 1px solid rgb(15 20 48 / 0.12);
+		background: rgb(255 255 255 / 0.7);
+		backdrop-filter: blur(8px);
+		transition: border-color 0.3s ease, background-color 0.3s ease;
+	}
+
+	.btn-ghost:hover {
+		border-color: rgb(15 20 48 / 0.3);
+		background: #fff;
+	}
+
+	/* Degradado de marca con un brillo que lo recorre lentamente */
+	.text-shine {
+		background: linear-gradient(110deg, transparent 42%, rgb(255 255 255 / 0.55) 50%, transparent 58%) 0 0 / 250% 100% no-repeat,
+			var(--brand-gradient);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		animation: shine 7s ease-in-out infinite;
+	}
+
+	@keyframes shine {
+		0%, 55% { background-position: 130% 0, 0 0; }
+		100% { background-position: -30% 0, 0 0; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.text-shine { animation: none; }
+	}
+}
+
+:focus-visible {
+	outline: 2px solid var(--brand-violet);
+	outline-offset: 3px;
+}
